@@ -199,7 +199,6 @@ iced.define("systemtray", function()
 			children[#children + 1] = iced.popup(
 				iced.container(content, {
 					width = iced.Length.fill,
-					height = iced.Length.fill,
 					padding = 8,
 					style = {
 						background = iced.opacity(theme.background, 40),
