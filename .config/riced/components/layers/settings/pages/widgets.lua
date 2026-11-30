@@ -1,53 +1,70 @@
--- Desktop widget gallery: a masonry of live widget previews. Press one to drag
+-- Desktop widget gallery: a grid of live widget previews. Press one to drag
 -- it onto the desktop; right-click a placed widget there to remove it.
 
 local desktop = require("components.desktop_widgets")
+local chrome = require("components.widgets.card")
 
 local COLUMNS = 3
-local CARD_WIDTH = 190
+local CARD_SIZE = 190
+local PADDING = 4
 local SPACING = 8
 
-local function preview_height(entry)
-	return math.max(math.floor(CARD_WIDTH * entry.height / entry.width), 120)
-end
-
-local function card(entry)
+-- Each tile is a square card with a proportionally scaled model of the widget
+-- inside: the widget is laid out at scaled metrics so it keeps its shape.
+local function card(entry, hovered)
+	local fit = CARD_SIZE - PADDING * 2
+	local scale = math.min(fit / entry.width, fit / entry.height)
+	local model = chrome.scoped(scale, function()
+		return entry.view(entry, entry.width * scale, entry.height * scale)
+	end)
 	return iced.mouse_area(
-		entry.view(entry, iced.Length.fill, preview_height(entry)),
-		{ on_press = { event = "widgets:add", args = { id = entry.id } } }
+		iced.container(model, {
+			width = CARD_SIZE,
+			height = CARD_SIZE,
+			align_x = "center",
+			align_y = "center",
+			clip = true,
+			padding = PADDING,
+			style = {
+				background = theme.background,
+				border = {
+					width = hovered and 2 or 0,
+					color = theme.primary,
+				},
+			},
+		}),
+		{
+			on_press = { event = "widgets:add", args = { id = entry.id } },
+		}
 	)
 end
 
--- Shortest-column packing keeps each widget's aspect ratio.
-local function masonry(entries)
-	local columns, heights = {}, {}
-	for i = 1, COLUMNS do
-		columns[i] = {}
-		heights[i] = 0
-	end
-	for _, entry in ipairs(entries) do
-		local shortest = 1
-		for i = 2, COLUMNS do
-			if heights[i] < heights[shortest] then
-				shortest = i
-			end
-		end
-		columns[shortest][#columns[shortest] + 1] = card(entry)
-		heights[shortest] = heights[shortest] + preview_height(entry) + SPACING
-	end
-
-	local columnsView = {}
-	for i = 1, COLUMNS do
-		columnsView[#columnsView + 1] = iced.column(columns[i], {
-			width = iced.Length.fill,
-			spacing = SPACING,
-		})
-	end
-	return iced.row(columnsView, {
-		width = iced.Length.fill,
+-- One horizontal list_view per row: its render state gives each tile `self.hovered`.
+local function row(entries, index)
+	return iced.list_view(entries, {
+		id = "widgets-row-" .. index,
+		key = "id",
+		direction = "horizontal",
 		spacing = SPACING,
-		align_y = "top",
+		render = function(entry, _, self)
+			return card(entry, self.hovered)
+		end,
 	})
+end
+
+local function grid(entries)
+	local rows = {}
+	for first = 1, #entries, COLUMNS do
+		local slice = {}
+		for i = first, math.min(first + COLUMNS - 1, #entries) do
+			slice[#slice + 1] = entries[i]
+		end
+		rows[#rows + 1] = row(slice, #rows + 1)
+	end
+	return iced.container(
+		iced.column(rows, { spacing = SPACING, align_x = "center" }),
+		{ width = iced.Length.fill, align_x = "center" }
+	)
 end
 
 iced.define("widgets", function()
@@ -62,7 +79,7 @@ iced.define("widgets", function()
 					color = theme.secondary,
 					wrap = "word_or_glyph",
 				}),
-				masonry(desktop.catalog),
+				grid(desktop.catalog),
 				iced.rule(),
 				iced.text(string.format("%d placed", #desktop.list()), {
 					size = 12,
