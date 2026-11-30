@@ -14,7 +14,7 @@ local function ram(entry, width, height)
 	end
 	local ratio = (data.used or 0) / data.total
 	return card.card(entry, width, height, {
-		card.big(string.format("%.1f / %.1f GiB", card.gib(data.used), card.gib(data.total)), 20),
+		card.big(string.format("%.1f / %.1f GiB", card.gib(data.used), card.gib(data.total)), card.px(20)),
 		card.note(string.format("%.0f%% used", ratio * 100)),
 		card.meter(ratio),
 	})

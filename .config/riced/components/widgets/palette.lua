@@ -6,14 +6,14 @@ local PALETTE = { "primary", "secondary", "success", "warning", "danger", "backg
 
 local function swatch(name)
 	local label = name == "background" and theme.text or theme.background
-	return iced.container(iced.text(name, { size = 9, center = true, color = label }), {
+	return iced.container(iced.text(name, { size = card.px(9), center = true, color = label }), {
 		width = iced.Length.fill,
-		height = 30,
+		height = card.px(30),
 		align_x = "center",
 		align_y = "center",
 		style = {
 			background = theme[name],
-			border = { color = iced.opacity(theme.text, 20), width = 1, radius = 4 },
+			border = { color = iced.opacity(theme.text, 20), width = 1, radius = card.px(4) },
 		},
 	})
 end
@@ -24,9 +24,9 @@ local function palette(entry, width, height)
 		rows[#rows + 1] = iced.row({
 			swatch(PALETTE[i]),
 			swatch(PALETTE[i + 1] or PALETTE[i]),
-		}, { spacing = 6, width = iced.Length.fill })
+		}, { spacing = card.px(6), width = iced.Length.fill })
 	end
-	return card.card(entry, width, height, iced.column(rows, { spacing = 6, width = iced.Length.fill }))
+	return card.card(entry, width, height, iced.column(rows, { spacing = card.px(6), width = iced.Length.fill }))
 end
 
 return {

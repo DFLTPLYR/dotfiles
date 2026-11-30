@@ -4,11 +4,30 @@ local lucide = require("extensions.lucide.lucide")
 
 local GIB = 1024 * 1024 * 1024
 
-local card = {}
+local card = { scale = 1 }
+
+-- Sizes are authored for the desktop card; previews multiply them by card.scale.
+local function px(value)
+	return math.max(math.floor(value * card.scale + 0.5), 1)
+end
+
+card.px = px
+
+-- Builds a widget with every card size scaled, then restores the desktop scale.
+function card.scoped(scale, build)
+	local previous = card.scale
+	card.scale = scale
+	local ok, result = pcall(build)
+	card.scale = previous
+	if not ok then
+		error(result, 0)
+	end
+	return result
+end
 
 -- Plain iced.icon keeps repeated widget instances from colliding on ids.
 function card.icon(name, color)
-	return lucide.icon(name, { size = 16, color = color or theme.primary }, iced.text(" ", { size = 16 }))
+	return lucide.icon(name, { size = px(16), color = color or theme.primary }, iced.text(" ", { size = px(16) }))
 end
 
 function card.clamp(value, low, high)
@@ -24,19 +43,19 @@ function card.percent(value)
 end
 
 function card.big(text, size)
-	return iced.text(text, { size = size or 26, color = theme.text, font = { weight = "bold" } })
+	return iced.text(text, { size = px(size or 26), color = theme.text, font = { weight = "bold" } })
 end
 
 function card.note(text)
-	return iced.text(text, { size = 11, color = theme.secondary, wrap = "word_or_glyph" })
+	return iced.text(text, { size = px(11), color = theme.secondary, wrap = "word_or_glyph" })
 end
 
 function card.placeholder(text)
-	return iced.text(text, { size = 12, color = theme.secondary, wrap = "word_or_glyph" })
+	return iced.text(text, { size = px(12), color = theme.secondary, wrap = "word_or_glyph" })
 end
 
 function card.meter(value)
-	return iced.progress_bar(nil, { value = card.clamp(value or 0, 0, 1), girth = 4, width = iced.Length.fill })
+	return iced.progress_bar(nil, { value = card.clamp(value or 0, 0, 1), girth = px(4), width = iced.Length.fill })
 end
 
 ---@param entry table Widget metadata; supplies label and icon.
@@ -51,22 +70,22 @@ function card.card(entry, width, height, content, icon_name)
 	local children = {
 		iced.row({
 			card.icon(icon_name or entry.icon),
-			iced.text(entry.label, { size = 12, color = theme.secondary, font = { weight = "bold" } }),
+			iced.text(entry.label, { size = px(12), color = theme.secondary, font = { weight = "bold" } }),
 			iced.container(iced.space(), { width = iced.Length.fill }),
-		}, { width = iced.Length.fill, spacing = 6, align_y = "center" }),
+		}, { width = iced.Length.fill, spacing = px(6), align_y = "center" }),
 	}
 	for _, child in ipairs(content) do
 		children[#children + 1] = child
 	end
-	return iced.container(iced.column(children, { width = iced.Length.fill, height = iced.Length.fill, spacing = 6 }), {
+	return iced.container(iced.column(children, { width = iced.Length.fill, height = iced.Length.fill, spacing = px(6) }), {
 		width = width,
 		height = height,
-		padding = 10,
+		padding = px(10),
 		clip = true,
 		style = {
 			background = iced.opacity(theme.background, 88),
-			border = { color = iced.opacity(theme.text, 20), width = 1, radius = 8 },
-			shadow = { color = iced.opacity(theme.background, 80), offset = { x = 2, y = 2 }, blur = 6 },
+			border = { color = iced.opacity(theme.text, 20), width = 1, radius = px(8) },
+			shadow = { color = iced.opacity(theme.background, 80), offset = { x = px(2), y = px(2) }, blur = px(6) },
 		},
 	})
 end

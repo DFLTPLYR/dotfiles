@@ -63,13 +63,13 @@ local function weather(entry, width, height)
 				-- Plain iced.icon has no widget instance id, so the same card can be
 				-- previewed in Settings and placed on the desktop at the same time.
 				lucide.icon(weather_icon(current), {
-					size = 48,
+					size = card.px(48),
 					center = true,
 					width = iced.Length.fill,
 					height = iced.Length.fill,
 					align_x = "right",
 					align_y = "top",
-				}, iced.text(" ", { size = 48 })),
+				}, iced.text(" ", { size = card.px(48) })),
 				{
 					width = iced.Length.fill,
 					height = iced.Length.fill,
