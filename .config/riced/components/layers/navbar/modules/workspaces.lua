@@ -12,9 +12,11 @@ iced.define("workspaces", function()
 				exit = { to = { y = -180, scale = 0 }, duration = 100 },
 			}),
 			direction = "horizontal",
-			render = function(item, index)
+			render = function(item, index, self)
 				return iced.button(
-					iced.text(index + 1, { center = true }),
+					iced.text(index + 1, {
+						center = true,
+					}),
 					iced.variant("workspaces", {
 						width = item.active and 40 or 20,
 						style = {
