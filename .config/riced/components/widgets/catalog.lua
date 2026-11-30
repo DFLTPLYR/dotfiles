@@ -5,6 +5,7 @@ local catalog = {}
 for _, name in ipairs({
 	"components.widgets.cpu",
 	"components.widgets.gpu",
+	"components.widgets.hardware",
 	"components.widgets.ram",
 	"components.widgets.weather",
 	"components.widgets.palette",
