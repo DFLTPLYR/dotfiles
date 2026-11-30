@@ -86,5 +86,6 @@
     grim
     slurp
     wl-clipboard
+    deadlock-mod-manager
   ];
 }
