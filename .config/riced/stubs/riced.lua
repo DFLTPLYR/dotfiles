@@ -87,6 +87,9 @@ config = {}
 ---@class iced.Instance
 ---@field props table
 ---@field animate table<string, fun()>
+---@field hovered boolean true while the pointer is over the instance's rendered bounds
+---@field pressed boolean true between a left press inside it and the release
+---@field active boolean true when neither hovered nor pressed
 
 ---@class iced.Font
 ---@field family? string
@@ -292,6 +295,7 @@ config = {}
 ---@field on_resize? string
 ---@field on_enter? any
 ---@field on_exit? any
+---@field on_press_delay? number Milliseconds a press waits before it reaches update; needs an id.
 ---@field on_move? string
 ---@field on_double_click? any
 ---@field on_right_press? any
@@ -778,6 +782,9 @@ riced.stylesheet = nil
 ---@field onLoaded? fun(file: riced.File, data: any)
 ---@field onError? fun(file: riced.File, error: string)
 
+---Synced on the daemon's poll: external changes re-read `data` and re-run
+---`onLoaded`; a change that fails to parse keeps the last good data, reports
+---`onError`, and refuses `save` until `write` replaces the data.
 ---@class riced.File
 ---@field path string
 ---@field type "json"|"toml"
@@ -848,10 +855,18 @@ function Daemon:run() end
 ---@param handlers table<string, fun(self: table, args: string[])>
 function riced.ipc(handlers) end
 
+---Watches a file and calls the callback with its contents, or nil when the
+---file is missing or not valid UTF-8. Paths may be absolute, `~/`-prefixed, or
+---profile-relative. The first observation only records the initial stamp.
+---@param path string
+---@param callback? fun(self: table, contents: string?)
+function riced.watch(path, callback) end
+
 ---@class riced.Extension
 ---@field name string
 ---@field alive boolean
 ---@field store table<string, any>
+---@field state string[]
 
 ---@param name string
 ---@return riced.Extension
