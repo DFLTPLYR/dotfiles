@@ -2,34 +2,6 @@
 
 local card = require("components.widgets.card")
 
-local NIXOS = [[                q8888,       "888888(     _8888p
-               )888888,       "888888p   _888888(
-                "888888_       "888888p _888888"
-                 "888888p       '888888q888888"
-           ________888888p________88888888888"
-          _88888888888888888888888pO88888888'       q,
-         )8888888888888888888888888q)888888,       q88_
-        )888888888888888888888888888b"888888(    .p8888p
-                  q888888"            "888888p  _p88888P
-                 p888888'              "888888p_888888P
-               .p88888P'                '88888\888888P
-   _qqqqqqqqqqq888888P                    888)888888qqqqqqqq,
-  _88888888888888888P                      "q8888888888888888,
-  "8888888888888888(p                      q88888888888888888"
-   """"""""8888888\88q,                  .p888888"""""""""""'
-          q888888\8888q,                _p88888P
-         p888888'O888888,              _888888P
-       .p88888P'  Y888888,            |888888P
-        Y8888P     "888888pqqqqqqqqqqqqqqqqqqqqqqqqqqqp(
-         "88P       "888888p88888888888888888888888888"
-          ""       _p8888888pO88888888888888888888888"
-                  _8888888888q''''''''Y888888,'''''''
-                 _888888888888q,       "888888,
-                q888888" O888888,       "888888(
-               )888888"   )888888,       "888888(
-                "8888'     "888888(       "8888"
-]]
-
 local function system()
 	return riced.plugins("system")
 end
@@ -56,6 +28,68 @@ local function ratio(used, total)
 	return math.min(math.max(used / total, 0), 1)
 end
 
+local HISTORY = 60
+local history = { cpu = {}, gpu = {}, ram = {} }
+
+-- The system store only holds current values, so keep a short rolling window here.
+local function sample()
+	local store = system()
+	if not store then
+		return
+	end
+	local values = {
+		cpu = store.cpu and ratio(store.cpu.usage, 100) or 0,
+		gpu = store.gpus and store.gpus[1] and ratio(store.gpus[1].busy, 100) or 0,
+		ram = store.memory and ratio(store.memory.used, store.memory.total) or 0,
+	}
+	for key, value in pairs(values) do
+		local series = history[key]
+		-- shortcut: seed a flat line, drop once the store exposes real history.
+		if #series == 0 then
+			for _ = 1, HISTORY do
+				series[#series + 1] = value
+			end
+		else
+			series[#series + 1] = value
+			if #series > HISTORY then
+				table.remove(series, 1)
+			end
+		end
+	end
+end
+
+local function graph(key, color, width)
+	local w = math.max(width - card.px(20), 1)
+	local h = card.px(28)
+	local shapes = {
+		{ type = "rect", x = 0, y = 0, width = w, height = h, color = iced.opacity(theme.text, 8) },
+	}
+	for i = 1, 3 do
+		local y = h * i / 4
+		shapes[#shapes + 1] = {
+			type = "line",
+			from = { x = 0, y = y },
+			to = { x = w, y = y },
+			color = iced.opacity(theme.text, 10),
+			width = 1,
+		}
+	end
+	local points = {}
+	for i, value in ipairs(history[key]) do
+		points[#points + 1] = { x = (i - 1) / (HISTORY - 1) * w, y = h - 1 - value * (h - 2) }
+	end
+	if #points > 1 then
+		local area = { { x = 0, y = h } }
+		for _, point in ipairs(points) do
+			area[#area + 1] = point
+		end
+		area[#area + 1] = { x = points[#points].x, y = h }
+		shapes[#shapes + 1] = { type = "path", points = area, color = iced.opacity(color, 35), fill = true }
+		shapes[#shapes + 1] = { type = "path", points = points, color = color, width = card.px(2) }
+	end
+	return iced.canvas(shapes, { width = w, height = h })
+end
+
 local function field(name, value)
 	return iced.row({
 		iced.text(name, { width = card.px(80), size = card.px(12), color = theme.secondary }),
@@ -67,11 +101,11 @@ local function section(title)
 	return iced.text(title, { size = card.px(13), color = theme.primary, font = { weight = "bold" } })
 end
 
-local function metric(title, detail, value)
+local function metric(title, detail, key, color, width)
 	return iced.column({
 		iced.text(title, { size = card.px(12), color = theme.secondary, font = { weight = "bold" } }),
 		iced.text(detail, { size = card.px(11), color = theme.secondary, wrap = "word_or_glyph" }),
-		card.meter(value),
+		graph(key, color, width),
 	}, { width = iced.Length.fill, spacing = card.px(3) })
 end
 
@@ -106,7 +140,9 @@ local function hardware(entry, width, height)
 				(cpu.frequency or 0) / 1000,
 				cpu.cores or 0
 			),
-			ratio(cpu.usage, 100)
+			"cpu",
+			theme.primary,
+			width
 		),
 		metric(
 			"GPU",
@@ -115,16 +151,18 @@ local function hardware(entry, width, height)
 				gpu.name or "no GPU",
 				gpu.busy and string.format(" · %s", card.percent(gpu.busy)) or ""
 			),
-			ratio(gpu.busy, 100)
+			"gpu",
+			theme.success,
+			width
 		),
 		metric(
 			"RAM",
-			string.format("%s / %s", card.gib(memory.used), card.gib(memory.total)),
-			ratio(memory.used, memory.total)
+			string.format("%.1f GB / %.1f GB", card.gib(memory.used), card.gib(memory.total)),
+			"ram",
+			theme.secondary,
+			width
 		),
 		iced.rule(),
-		section("NixOS"),
-		iced.text(NIXOS, { size = card.px(12), color = theme.primary, font = "monospace", wrap = "none" }),
 	}
 	return card.card(entry, width, height, content)
 end
@@ -133,7 +171,8 @@ return {
 	id = "hardware",
 	label = "System",
 	icon = "monitor",
-	width = 500,
-	height = 800,
+	width = 450,
+	height = 500,
 	view = hardware,
+	sample = sample,
 }

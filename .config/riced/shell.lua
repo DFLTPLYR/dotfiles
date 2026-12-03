@@ -58,11 +58,14 @@ function app:update(event, component)
 		end)
 		return
 	end
-	if type(event) == "table" and event.type == "tick" and state.wallpaper_transitioning then
-		state.wallpaper_progress = math.min(state.wallpaper_progress + 1 / 45, 1)
-		if state.wallpaper_progress >= 1 then
-			state.wallpaper_previous = state.wallpaper
-			state.wallpaper_transitioning = false
+	if type(event) == "table" and event.type == "tick" then
+		require("components.widgets.hardware").sample()
+		if state.wallpaper_transitioning then
+			state.wallpaper_progress = math.min(state.wallpaper_progress + 1 / 45, 1)
+			if state.wallpaper_progress >= 1 then
+				state.wallpaper_previous = state.wallpaper
+				state.wallpaper_transitioning = false
+			end
 		end
 		return
 	elseif event == "screenshot" then
@@ -99,6 +102,15 @@ end
 function app:title(window)
 	return "riced"
 end
+local function hardware_visible()
+	for _, widget in ipairs(require("components.desktop_widgets").list()) do
+		if widget.id == "hardware" then
+			return true
+		end
+	end
+	return false
+end
+
 function app:subscription(active)
 	local subscriptions = {}
 	local state = require("data.state")
@@ -107,6 +119,9 @@ function app:subscription(active)
 	end
 	if state.settings or require("components.desktop_widgets").dragging() then
 		subscriptions[#subscriptions + 1] = iced.on_mouse()
+	end
+	if hardware_visible() then
+		subscriptions[#subscriptions + 1] = iced.every(1000)
 	end
 	if state.wallpaper_transitioning then
 		subscriptions[#subscriptions + 1] = iced.every(16)
