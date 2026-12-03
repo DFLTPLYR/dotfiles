@@ -58,6 +58,7 @@
     opencode
     python314Packages.uv
     rustup
+    postgresql
     wrangler
 
     # Desktop apps
