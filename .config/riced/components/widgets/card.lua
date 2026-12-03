@@ -77,17 +77,21 @@ function card.card(entry, width, height, content, icon_name)
 	for _, child in ipairs(content) do
 		children[#children + 1] = child
 	end
-	return iced.container(iced.column(children, { width = iced.Length.fill, height = iced.Length.fill, spacing = px(6) }), {
-		width = width,
-		height = height,
-		padding = px(10),
-		clip = true,
-		style = {
-			background = iced.opacity(theme.background, 88),
-			border = { color = iced.opacity(theme.text, 20), width = 1, radius = px(8) },
-			shadow = { color = iced.opacity(theme.background, 80), offset = { x = px(2), y = px(2) }, blur = px(6) },
-		},
-	})
+	return iced.container(
+		iced.column(children, { width = iced.Length.fill, height = iced.Length.fill, spacing = px(6) }),
+		{
+			width = width,
+			height = height,
+			padding = px(10),
+			clip = true,
+			style = {
+				background = iced.opacity(theme.background, 88),
+				border = { color = iced.opacity(theme.text, 20), width = 1, radius = px(8) },
+				shadow = { color = iced.opacity(theme.background, 80), offset = { x = px(2), y = px(2) }, blur = px(6) },
+			},
+			transition = iced.transition("widget"),
+		}
+	)
 end
 
 return card
