@@ -13,12 +13,12 @@
 
   home.username = "dfltplyr";
   home.homeDirectory = "/home/dfltplyr";
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
   home.enableNixpkgsReleaseCheck = false; # Fixes the Home Manager version mismatch warning log
   home.sessionPath = [
     "$HOME/.local/bin"
+    "$HOME/.laravel/bin"
   ];
-  home.sessionVariables.QML2_IMPORT_PATH = lib.mkAfter "$HOME/.local/share/qt6/qml";
 
   dconf.settings = {
     "org/gnome/desktop/interface" = {
