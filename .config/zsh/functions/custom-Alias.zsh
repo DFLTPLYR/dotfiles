@@ -20,3 +20,15 @@ alias docker='podman'
 alias vc='code'
 alias updateBtw='sudo nixos-rebuild switch --flake ~/dotfiles/nixos#nixosBtw'
 alias cleanupBtw='sudo nix-collect-garbage -d'
+
+pgstart() {
+  local pg_bin="$(dirname "$(readlink -f "$(command -v initdb)")")"
+  "$pg_bin/pg_ctl" -D "$HOME/.local/share/postgres/data" \
+    -l "$HOME/.local/share/postgres/logfile" \
+    -o "-k $HOME/.local/share/postgres/socket" start
+}
+
+pgstop() {
+  local pg_bin="$(dirname "$(readlink -f "$(command -v initdb)")")"
+  "$pg_bin/pg_ctl" -D "$HOME/.local/share/postgres/data" stop
+}
