@@ -1,6 +1,6 @@
 # Local Netlify folder
 .netlify
-
+graphify-out/
 # rmpc layouts
 .config/rmpc/layout/long.ron
 .config/rmpc/layout/shell.ron
