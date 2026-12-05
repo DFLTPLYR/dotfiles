@@ -41,10 +41,15 @@ local function valid(widget)
 		and type(widget.height) == "number"
 end
 
+function desktop.size(widget)
+	local preset = widget.id and presets[widget.id]
+	return math.max(widget.width or (preset and preset.width) or 180, 1),
+		math.max(widget.height or (preset and preset.height) or 120, 1)
+end
+
 local function paint(widget)
 	local preset = widget.id and presets[widget.id]
-	local width = math.max(widget.width or (preset and preset.width) or 180, 1)
-	local height = math.max(widget.height or (preset and preset.height) or 120, 1)
+	local width, height = desktop.size(widget)
 	if preset then
 		return preset.view(preset, width, height)
 	end
@@ -206,6 +211,22 @@ function desktop.update(event)
 			table.remove(list, index)
 			save()
 		end
+		return
+	end
+	-- Settings sliders: resize live, persist once the drag ends.
+	local dimension, index
+	if type(event.event) == "string" then
+		dimension, index = event.event:match("^widgets:resize:(%w+):(%d+)$")
+	end
+	if dimension == "width" or dimension == "height" then
+		local widget = widgets()[tonumber(index)]
+		if type(widget) == "table" and type(event.value) == "number" then
+			widget[dimension] = math.max(math.floor(event.value), 1)
+		end
+		return
+	end
+	if event.event == "widgets:resize:save" then
+		save()
 		return
 	end
 	if event.type ~= "mouse" then
