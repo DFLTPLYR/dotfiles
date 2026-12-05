@@ -25,6 +25,6 @@ return {
 	label = "CPU",
 	icon = "cpu",
 	width = 200,
-	height = 150,
+	height = 100,
 	view = cpu,
 }

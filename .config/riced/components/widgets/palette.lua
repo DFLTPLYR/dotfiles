@@ -34,6 +34,6 @@ return {
 	label = "Palette",
 	icon = "palette",
 	width = 260,
-	height = 200,
+	height = 160,
 	view = palette,
 }

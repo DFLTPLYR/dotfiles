@@ -89,7 +89,6 @@ function card.card(entry, width, height, content, icon_name)
 				border = { color = iced.opacity(theme.text, 20), width = 1, radius = px(8) },
 				shadow = { color = iced.opacity(theme.background, 80), offset = { x = px(2), y = px(2) }, blur = px(6) },
 			},
-			transition = iced.transition("widget"),
 		}
 	)
 end

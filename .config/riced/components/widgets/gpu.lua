@@ -30,7 +30,7 @@ return {
 	id = "gpu",
 	label = "GPU",
 	icon = "gpu",
-	width = 300,
-	height = 140,
+	width = 250,
+	height = 120,
 	view = gpu,
 }

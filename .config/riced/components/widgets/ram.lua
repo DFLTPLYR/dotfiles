@@ -25,6 +25,6 @@ return {
 	label = "RAM",
 	icon = "memory-stick",
 	width = 160,
-	height = 180,
+	height = 120,
 	view = ram,
 }

@@ -162,7 +162,6 @@ local function hardware(entry, width, height)
 			theme.secondary,
 			width
 		),
-		iced.rule(),
 	}
 	return card.card(entry, width, height, content)
 end
@@ -172,7 +171,7 @@ return {
 	label = "System",
 	icon = "monitor",
 	width = 450,
-	height = 500,
+	height = 400,
 	view = hardware,
 	sample = sample,
 }
